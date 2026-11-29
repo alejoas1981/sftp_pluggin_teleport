@@ -13,6 +13,8 @@
 
 Synchronize local and remote project files from the VS Code desktop editor without manually running transfer commands. Use the visual configuration panel, preview synchronization, and queue eligible local changes, including edits made by external tools and AI coding agents.
 
+**Field-tested for over six months.** According to the maintainer, the project has been tested in real-world use for more than six months. Functional testing is complete for the maintainer's tested workflows, and issues identified during that testing have been addressed. The maintainer reports that the extension is working reliably in those workflows. This experience is separate from automated dependency security checks and formal release verification.
+
 **Version 3.2.1 — release preparation.** A repository VSIX is available for evaluation. This is not a verified production release. Review the [security limitations](SECURITY.md) and [release checklist](RELEASE_CHECKLIST.md) before connecting to important infrastructure.
 
 [Download VSIX (3.2.1)](https://github.com/alejoas1981/sftp_pluggin_teleport/raw/main/build/sftp-pluggin-3.2.1.vsix) · [Releases](https://github.com/alejoas1981/sftp_pluggin_teleport/releases) · [Report a bug](https://github.com/alejoas1981/sftp_pluggin_teleport/issues/new/choose) · [Changelog](CHANGELOG.md)
