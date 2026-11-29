@@ -1,8 +1,62 @@
-**SFTP Plugin.**
+<p align="center">
+  <img src="sftp_teleport.png" width="112" alt="SFTP Plugin logo">
+</p>
 
-Version 3.2.1 supports FTP, explicit FTPS, SFTP over SSH and Teleport in VS Code desktop. It provides a visual configuration panel, synchronization previews, transfers in both directions and a persistent queue for local uploads.
+<h1 align="center">SFTP Plugin — Teleport &amp; File Sync</h1>
+<p align="center">FTP, FTPS, SFTP and Teleport file synchronization for Visual Studio Code.</p>
+<p align="center">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="Version 3.2.1" src="https://img.shields.io/badge/version-3.2.1-blue">
+  <img alt="VS Code 1.80 or newer declared" src="https://img.shields.io/badge/VS%20Code-1.80%2B-007ACC">
+  <a href="https://github.com/alejoas1981/sftp_pluggin_teleport/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/alejoas1981/sftp_pluggin_teleport"></a>
+</p>
 
-**Requirements and installation.**
+Synchronize local and remote project files from the VS Code desktop editor without manually running transfer commands. Use the visual configuration panel, preview synchronization, and queue eligible local changes, including edits made by external tools and AI coding agents.
+
+**Version 3.2.1 — release preparation.** A repository VSIX is available for evaluation. This is not a verified production release. Review the [security limitations](SECURITY.md) and [release checklist](RELEASE_CHECKLIST.md) before connecting to important infrastructure.
+
+[Download VSIX (3.2.1)](https://github.com/alejoas1981/sftp_pluggin_teleport/raw/main/build/sftp-pluggin-3.2.1.vsix) · [Releases](https://github.com/alejoas1981/sftp_pluggin_teleport/releases) · [Report a bug](https://github.com/alejoas1981/sftp_pluggin_teleport/issues/new/choose) · [Changelog](CHANGELOG.md)
+
+## Why use SFTP Plugin?
+
+- **Four connection options:** FTP, explicit FTPS, SFTP and Teleport via `tsh` and `rsync`.
+- **Visual setup:** configure connections, test authentication and manage transfers without editing JSON.
+- **Two-way sync:** copy missing files in either direction, preview transfer plans and detect conflicts using successful transfer history.
+- **Persistent upload queue:** retain pending local changes across restarts, retry temporary failures and discover edits made outside the editor.
+- **Teleport SSO:** browser authentication, session recovery and batched rsync transfers.
+- **Transfer control:** progress, cancellation, ignore rules and explicit upload/download commands.
+
+## Quick start
+
+1. Download the evaluation VSIX above. In desktop VS Code open Extensions and choose **Install from VSIX…**.
+2. Open the Command Palette and run **SFTP: Open Configuration**.
+3. Choose the transport, set the absolute local project path and remote directory, and enter the connection details.
+4. Save the configuration, then run **SFTP: Test Connection** and **SFTP: Dry Run**. Review the transfer plan before **SFTP: Sync Now**.
+5. For initial evaluation, use a disposable remote directory. Review ignore rules and disable **Upload on Save** if you do not want saves to overwrite remote copies.
+
+## Transport compatibility
+
+| Transport | Local requirements | Important limitations |
+| --- | --- | --- |
+| FTP | Desktop VS Code | Unencrypted; avoid sensitive data |
+| FTPS | Desktop VS Code | Explicit TLS |
+| SFTP | Desktop VS Code | Host identity is not pinned or checked against known_hosts in this version |
+| Teleport | Desktop VS Code, tsh, rsync | Remote rsync and GNU find/stat; native Windows tool combinations are not certified |
+
+Desktop VS Code 1.80+ is declared in the manifest; minimum-version and live-server compatibility still require release verification. Browser-only VS Code is unsupported.
+
+## Documentation
+
+- [Configuration and installation](#requirements-and-installation)
+- [Synchronization and conflict handling](#two-directions-and-conflict-detection)
+- [Upload queue and AI edits](#local-upload-queue-and-ai-edits)
+- [Teleport login](#teleport-login-and-recovery)
+- [Commands](#commands)
+- [Settings reference](#configuration-reference)
+- [Security and support](#security-and-support)
+- [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Release checklist](RELEASE_CHECKLIST.md)
+
+## Requirements and installation
 
 1. Use VS Code 1.80 or later with a desktop extension host. Browser only VS Code is not supported by this Node.js extension.
 2. FTP, FTPS and SFTP use bundled JavaScript libraries and require no external transfer commands.
@@ -10,7 +64,7 @@ Version 3.2.1 supports FTP, explicit FTPS, SFTP over SSH and Teleport in VS Code
 4. Install the VSIX through the Extensions view using Install from VSIX. The package filename for this version is sftp-pluggin-3.2.1.vsix.
 5. Teleport on Windows requires a compatible tool environment. Running the extension inside a VS Code WSL extension host with Linux tsh and rsync avoids mixing Windows and Unix paths. Native Windows rsync combinations are not certified by the automated tests.
 
-**Configure without editing JSON.**
+## Configure without editing JSON
 
 1. Open SFTP: Open Configuration from the Command Palette.
 2. Select FTP, SFTP or Teleport and enter the connection fields. Set Local path to the absolute project directory and Remote path to the intended server directory. The panel initially fills Local path from the first workspace folder when it is empty.
@@ -24,7 +78,7 @@ Version 3.2.1 supports FTP, explicit FTPS, SFTP over SSH and Teleport in VS Code
 
 Normal connection setup does not require settings.json. The panel saves one active configuration privately for the workspace. It does not write project settings or gitignore files.
 
-**Settings precedence and optional JSON.**
+## Settings precedence and optional JSON
 
 Before a private configuration has been saved, the extension reads the registered sftpPluggin settings from VS Code. Once private configuration exists, that complete saved configuration takes precedence for connection fields, Ignore rules, concurrency and editor button preferences. Changing those connection values in settings.json will not override the private configuration. Use the panel instead.
 
@@ -34,7 +88,7 @@ The source file sample-config.json is an optional Teleport settings reference. T
 
 There is no registered sftpPluggin.password setting. Enter passwords through the panel and store them in SecretStorage. Do not add a password field to settings.json. Private keys and passphrases entered into other configuration fields are ordinary saved values, not SecretStorage secrets.
 
-**Two directions and conflict detection.**
+## Two directions and conflict detection
 
 Sync Now scans local and remote trees. Files missing on one side are copied from the other. On the first run the newer modification time wins when comparable. Equal size and time are treated as matching. Different files with equal or unavailable times can be conflicts. Subsequent runs use successful transfer history to detect changes on both sides and skip conflicting files.
 
@@ -46,7 +100,7 @@ Ignore rules apply in both directions and to queued uploads. The built in exclus
 
 Dry Run does not transfer files or record successful transfers. It may update private hash caches and migrate recognized legacy history. A matching prepared plan can be validated and reused once for up to 30 minutes. Changed planned files stop execution. New paths created after a preview require another analysis. Plans and active task state do not survive extension host restarts.
 
-**Local upload queue and AI edits.**
+## Local upload queue and AI edits
 
 1. Document saves and observed workspace file events record pending paths. Repeated changes to a path update its queued version.
 2. With uploadOnSave enabled, a manual save such as Ctrl+S sends the accumulated eligible local changes. This is an upload operation. It intentionally overwrites remote versions and does not perform conflict detection or downloads.
@@ -61,7 +115,7 @@ Dry Run does not transfer files or record successful transfers. It may update pr
 
 Start Watching is a separate feature. It watches the configured local path and requests complete synchronization in both directions after local file events. It does not poll the server for remote changes and is not equivalent to automatic queued uploading. Use Stop Watching to stop that watcher. Upload preferences continue to govern the separate upload queue.
 
-**Teleport login and recovery.**
+## Teleport login and recovery
 
 The extension searches for an installed tsh in PATH and common locations before using its private installation. If none is found, it attempts to download Teleport 18.10.0 from the Teleport CDN. It does not install rsync. Prefer a tsh version compatible with the server. Automatic installation on native Windows is experimental.
 
@@ -71,7 +125,7 @@ A recognized certificate trust or expired session error during a transfer trigge
 
 Extra Rsync Flags supports only bandwidth limits and legacy exclusion patterns. Unsupported options are rejected before connecting. Legacy exclusions are merged with Ignore rules. The plugin does not pass deletion or arbitrary shell options to rsync. Teleport batch uploads stream file lists to one rsync session. Full Teleport analysis obtains the remote tree through one recursive command rather than a connection per directory.
 
-**Commands.**
+## Commands
 
 1. SFTP: Open Configuration. Open the connection form and transfer progress panel. Command identifier sftpPluggin.openConfig.
 2. SFTP: Sync Now. Synchronize the configured project in both directions. Command identifier sftpPluggin.syncNow.
@@ -89,7 +143,7 @@ Extra Rsync Flags supports only bandwidth limits and legacy exclusion patterns. 
 
 Upload and Download editor title buttons are hidden by default. Enable them in the configuration panel. Explorer context actions currently operate on the active editor file rather than the file selected only by the context menu. Open the intended file before invoking them.
 
-**Configuration reference.**
+## Configuration reference
 
 These defaults are the values declared to VS Code. Required connection strings default to empty. Saved panel values take precedence as described above. All names below include the sftpPluggin prefix used by VS Code Settings.
 
@@ -125,7 +179,7 @@ These defaults are the values declared to VS Code. Required connection strings d
 30. sftpPluggin.scanConcurrency. Type integer. Default 4. Remote directory scan concurrency from 1 to 16 where individual listings are used. Full Teleport analysis uses one recursive remote command.
 31. sftpPluggin.verifyContents. Type boolean. Default false. Read all local file contents during analysis instead of reusing hashes for unchanged metadata.
 
-**Progress, storage and limits.**
+## Progress, storage and limits
 
 The configuration panel is a single tab per extension host. Repeatedly invoking Open Configuration reveals that existing tab. Closing it allows a fresh tab to be created later. The configuration panel and status bar read shared task state. Closing the panel does not cancel a transfer. Reopening restores the current task or recent result. Use Cancel Transfer to interrupt the active transport. Pending uploads are durable, while the active task, recent logs and prepared plan are held in memory.
 
@@ -137,7 +191,7 @@ Local hash caches and per endpoint synchronization history live in VS Code globa
 
 Downloads use temporary staging outside the project and workspace before replacing a validated local destination. If no safe location on the required filesystem is available, the download fails. Uploads are not guaranteed to be atomically published on the server. An interrupted upload can leave a partial remote file, and metadata checks do not lock files against other writers.
 
-**Security and support.**
+## Security and support
 
 Passwords use VS Code SecretStorage. Other configuration fields, including inline key content and key passphrases, use ordinary private workspace state after saving the form. Legacy user or workspace settings remain wherever the user originally stored them. Prefer key paths or an agent instead of inline key material. The SFTP adapter currently does not configure known_hosts verification or a pinned server host key. Encryption alone does not establish a previously verified server identity.
 
@@ -145,6 +199,4 @@ The extension has no application analytics reporting code. Network activity incl
 
 Report reproducible problems through the repository issue tracker. For details see SECURITY.md, CONTRIBUTING.md and RELEASE_CHECKLIST.md in the source repository. Live server compatibility and Marketplace acceptance are not guaranteed by the mocked tests or by successful packaging.
 
-Repository https://github.com/alejoas1981/sftp_pluggin_teleport.
-
-License terms are in LICENSE. Notices for bundled libraries are in THIRD_PARTY_NOTICES.txt.
+[MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.txt) · [Contributing](CONTRIBUTING.md) · [Report an issue](https://github.com/alejoas1981/sftp_pluggin_teleport/issues)

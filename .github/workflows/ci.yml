@@ -1,0 +1,49 @@
+name: Extension CI
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run compile
+      - run: npm test
+  package:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Build fresh VSIX
+        run: |
+          rm -f build/*.vsix
+          npm run build:extension
+      - name: Inspect package
+        run: |
+          unzip -l build/*.vsix
+          unzip -t build/*.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-vsix
+          path: build/*.vsix
+          if-no-files-found: error

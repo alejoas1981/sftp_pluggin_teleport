@@ -1,0 +1,47 @@
+name: Bug report
+description: Report a reproducible problem with the extension
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: Do not include passwords, private keys, internal server addresses, MFA codes or login links. Report security issues privately as described in SECURITY.md.
+  - type: input
+    id: extension
+    attributes:
+      label: Extension version
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: VS Code version, OS and extension host (local, WSL or remote)
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Connection mode
+      options:
+        - FTP
+        - FTPS
+        - SFTP
+        - Teleport
+        - Not applicable
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs and nonsecret settings
