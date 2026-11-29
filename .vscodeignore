@@ -16,3 +16,6 @@ sample-config.json
 sftp_teleport.ico
 
 .sftp-sync/**
+
+.github/**
+.DS_Store
